@@ -1,0 +1,42 @@
+{
+  "asOf": "2026-06-06T07:00:00Z",
+  "estate": "protocol governance, disclosure, signer, and audit attestation lanes",
+  "proofs": [
+    {
+      "proofId": "policy-bundle-disclosure-proof",
+      "domain": "AI procurement governance",
+      "claim": "Policy bundle can prove disclosure coverage without exposing full vendor questionnaires.",
+      "zkProofFreshnessDays": 4,
+      "signerCoveragePercent": 91,
+      "constraintFailureCount": 1,
+      "publicDisclosureGapCount": 0,
+      "criticalSignerDrift": 0,
+      "owner": "Governance registry",
+      "nextAction": "Attach disclosure proof hash and signer roster before the next buyer-facing policy packet ships."
+    },
+    {
+      "proofId": "model-eval-attestation-proof",
+      "domain": "Agent operations",
+      "claim": "Eval gate status can be attested without publishing raw prompts or sensitive failure examples.",
+      "zkProofFreshnessDays": 12,
+      "signerCoveragePercent": 78,
+      "constraintFailureCount": 3,
+      "publicDisclosureGapCount": 2,
+      "criticalSignerDrift": 1,
+      "owner": "Agent reliability",
+      "nextAction": "Refresh eval attestation and close signer drift before the board packet uses the model-readiness claim."
+    },
+    {
+      "proofId": "subprocessor-boundary-proof",
+      "domain": "Trust center evidence",
+      "claim": "Subprocessor boundary coverage can be proven while keeping contract exhibits private.",
+      "zkProofFreshnessDays": 7,
+      "signerCoveragePercent": 90,
+      "constraintFailureCount": 1,
+      "publicDisclosureGapCount": 1,
+      "criticalSignerDrift": 0,
+      "owner": "Trust operations",
+      "nextAction": "Publish the boundary proof summary after legal confirms the public disclosure map."
+    }
+  ]
+}

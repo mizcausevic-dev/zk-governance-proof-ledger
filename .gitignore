@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+site/
+target/
+__pycache__/
+*.pyc
+*.exe

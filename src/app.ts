@@ -1,0 +1,27 @@
+import express from "express";
+import { readFileSync } from "node:fs";
+import { buildProofSummary, type ProofInput } from "./index.js";
+
+export function renderPage(input: ProofInput): string {
+  const summary = buildProofSummary(input);
+  const cards = summary.findings
+    .map(
+      (proof) =>
+        `<article class="proof ${proof.posture}"><span>${proof.posture}</span><h3>${proof.proofId}</h3><p>${proof.boardNarrative}</p><dl><div><dt>Risk</dt><dd>${proof.proofRiskScore}</dd></div><div><dt>Signer</dt><dd>${proof.signerCoveragePercent}%</dd></div><div><dt>Gaps</dt><dd>${proof.publicDisclosureGapCount}</dd></div></dl><strong>${proof.nextAction}</strong></article>`
+    )
+    .join("");
+
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>ZK Governance Proof Ledger</title><meta name="description" content="Practical zero-knowledge governance proof ledger for policy attestations, disclosure proofs, signer posture, and board-readable control evidence."/><style>:root{--bg:#050812;--panel:#0d1727;--text:#f4f1ea;--muted:#a8b3c7;--cyan:#25d7ef;--mint:#5ff0b6;--violet:#9d8cff;--line:rgba(98,238,219,.22)}*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",sans-serif;color:var(--text);background:radial-gradient(circle at 84% 8%,rgba(157,140,255,.2),transparent 31rem),radial-gradient(circle at 12% 12%,rgba(37,215,239,.13),transparent 30rem),var(--bg)}main{width:min(1180px,calc(100% - 40px));margin:0 auto;padding:56px 0}.hero{border:1px solid var(--line);border-radius:28px;padding:clamp(28px,5vw,64px);background:linear-gradient(135deg,rgba(13,23,39,.96),rgba(8,11,24,.92))}.eyebrow{color:var(--mint);font-family:Consolas,monospace;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase}h1{max-width:1040px;margin:18px 0;font-size:clamp(3rem,8vw,7rem);line-height:.9;letter-spacing:-.075em}.lede{max-width:790px;color:var(--muted);font-size:1.25rem;line-height:1.7}.metrics,.grid{display:grid;gap:16px}.metrics{grid-template-columns:repeat(4,1fr);margin-top:34px}.metric,.proof{background:rgba(13,23,39,.9);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:22px}.metric small,dt{color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-size:.75rem}.metric b{display:block;margin-top:10px;font-size:2rem}.grid{grid-template-columns:repeat(3,1fr);margin-top:22px}.proof{min-height:330px}.proof span{color:var(--cyan);font-family:Consolas,monospace;text-transform:uppercase;letter-spacing:.14em;font-size:.76rem}.proof.refresh{border-color:rgba(255,107,135,.42)}.proof.watch{border-color:rgba(255,209,102,.38)}h3{font-size:1.45rem;margin:14px 0 10px}p{color:var(--muted);line-height:1.6}dl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}dd{margin:5px 0 0;font-size:1.25rem;font-weight:800}footer{margin-top:34px;color:var(--muted);font-family:Consolas,monospace}@media(max-width:900px){.metrics,.grid,dl{grid-template-columns:1fr}}</style></head><body><main><section class="hero"><div class="eyebrow">Web3 and Governance / Rust + Go + TypeScript</div><h1>Governance proofs become useful before secrets become public.</h1><p class="lede">ZK Governance Proof Ledger turns policy claims, signer coverage, freshness, disclosure gaps, and constraint failures into practical board-readable proof posture without pretending every control belongs on-chain.</p><div class="metrics"><div class="metric"><small>Aggregate risk</small><b>${summary.aggregateProofRisk}</b></div><div class="metric"><small>Refresh proofs</small><b>${summary.refreshProofs}</b></div><div class="metric"><small>Proofs tracked</small><b>${summary.findings.length}</b></div><div class="metric"><small>Top proof</small><b>${summary.findings[0].proofId}</b></div></div></section><section class="grid">${cards}</section><footer>Primary recommendation: ${summary.primaryRecommendation}</footer></main></body></html>`;
+}
+
+export function createApp() {
+  const app = express();
+  const input = JSON.parse(readFileSync("fixtures/zk-governance-ledger.json", "utf8")) as ProofInput;
+  app.get("/", (_req, res) => res.type("html").send(renderPage(input)));
+  app.get("/api/proofs", (_req, res) => res.json(buildProofSummary(input)));
+  return app;
+}
+
+if (process.argv[1]?.endsWith("app.js")) {
+  createApp().listen(4173, () => console.log("zk-governance-proof-ledger listening on http://localhost:4173"));
+}
